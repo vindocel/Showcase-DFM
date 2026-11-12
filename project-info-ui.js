@@ -5,6 +5,7 @@
   const version = document.querySelector('#minecraft-version');
   const total = document.querySelector('#download-total');
   const config = window.DFM_PROJECT_CONFIG;
+  const curseforgeId = config?.curseforgeProjectId || 1733017;
   const modrinthId = config?.modrinthProjectId;
   const counts = { curseforge: null, modrinth: null };
   const format = value => new Intl.NumberFormat(window.DFM_I18N?.locale || 'en-US').format(value);
@@ -14,7 +15,7 @@
     total.textContent = sum === null ? '—' : format(sum);
   }
   function applyCurseForge(info) {
-    if (info?.projectId !== 1733017) return false;
+    if (info?.projectId !== curseforgeId) return false;
     let usable = false;
     if (version && api.isVersion(info.latestMinecraftVersion)) {
       version.textContent = info.latestMinecraftVersion;
@@ -63,7 +64,7 @@
       }
     } catch { /* Keep cached or bundled data; one provider never blocks the other. */ }
   }
-  load('cfwidget', 1733017, 'https://api.cfwidget.com/1733017', api.normalize, applyCurseForge);
+  load('cfwidget', curseforgeId, 'https://api.cfwidget.com/' + curseforgeId, data => api.normalize(data, curseforgeId), applyCurseForge);
   if (typeof modrinthId === 'string' && /^[a-zA-Z0-9_-]+$/.test(modrinthId)) {
     load('modrinth', modrinthId, 'https://api.modrinth.com/v2/project/' + encodeURIComponent(modrinthId), data => api.normalizeModrinth(data, modrinthId), applyModrinth);
   }

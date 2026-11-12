@@ -26,7 +26,7 @@
   document.addEventListener('click',event=>{
     const anchor=event.target.closest('a[href]');if(!anchor)return;
     const url=new URL(anchor.href,location.href);
-    if(url.origin===location.origin&&/\/(index|guia)\.html$/.test(url.pathname)){url.searchParams.set('lang',lang);anchor.href=url.href;}
+    if(url.origin===location.origin&&/\/(index|guia|dimensional-flux|dimensional-flux-guia)\.html$/.test(url.pathname)){url.searchParams.set('lang',lang);anchor.href=url.href;}
   },true);
   addEventListener('DOMContentLoaded',()=>{
     applyDocument();

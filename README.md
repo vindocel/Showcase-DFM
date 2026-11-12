@@ -1,4 +1,15 @@
-# Dimensional Flux Miner — Showcase
+# Dimensional Flux - Showcase
+
+A vitrine reúne **Dimensional Flux Miner** e **Dimensional Flux** no mesmo site. O menu **Explore the mods** abre a página de cada mod e **Complete guide** oferece os dois guias. Os menus funcionam com o cursor, toque e teclado, preservando o idioma escolhido.
+
+| Mod | Página | Guia | CurseForge | Modrinth |
+| --- | --- | --- | --- | --- |
+| Dimensional Flux Miner | `index.html` | `guia.html` | `1733017` | `vTLvFHBt` |
+| Dimensional Flux | `dimensional-flux.html` | `dimensional-flux-guia.html` (em construção) | `1785520` | `ufMZiRnE` |
+
+O Dimensional Flux tem um catálogo independente com os modelos, texturas e animações dos seus blocos, minérios e o configurador 3D. Seu guia permanece como uma página **Em construção**, aguardando o conteúdo do autor. Cada mod consulta apenas seus próprios identificadores e mantém caches independentes. Uma plataforma ainda não pública não impede a navegação; downloads desconhecidos aparecem como `—`, sem usar a contagem do outro mod.
+
+Para testar localmente, abra `index.html` ou execute `python -m http.server 8765 --bind 127.0.0.1` nesta pasta e acesse `http://127.0.0.1:8765/`. Execute `node --test tests/*.test.*` para os testes e `node scripts/build-i18n.mjs --site` para validar o site estático. Esses comandos não criam commits nem publicam o site.
 
 Uma vitrine interativa para conhecer o **Dimensional Flux Miner** antes de entrar no Minecraft. O projeto apresenta as máquinas, os blocos e a progressão do mod em um catálogo visual, acompanhado do guia completo do jogo.
 
@@ -57,7 +68,9 @@ A vitrine usa HTML, CSS e JavaScript, com renderização 3D baseada em Three.js.
 | Integrações e dados locais | `cfwidget.js`, `project-info-ui.js`, `project-config.js`, `project-info.js` |
 | Identidade visual e imagens | `branding/`, `icons/`, `images/` |
 
-Para adaptar a vitrine a outro projeto, substitua a identidade visual, os textos dos idiomas, o catálogo e os dados do guia. Atualize também os links de download e os identificadores das plataformas: o Modrinth é configurado em `project-config.js`; o identificador do CurseForge aparece nas consultas e validações de `cfwidget.js` e `project-info-ui.js`. Os dados locais e os testes devem acompanhar essa alteração.
+Os identificadores das duas plataformas, os caminhos das páginas e os diretórios de imagens de cada mod são configurados em `project-config.js`. O atributo `data-mod="flux"` seleciona o Dimensional Flux; as páginas existentes continuam usando o Miner. `mod-navigation.js` e `mod-navigation.css` definem os menus compartilhados. Os dados locais e os testes devem acompanhar alterações de projeto.
+
+Os assets do Dimensional Flux ficam em `dimensional-flux-assets.js`, com texturas PNG incorporadas e geometria derivada dos modelos JSON do mod. Para regenerar esses dados sem alterar o mod de origem, execute `python scripts/import-dimensional-flux.py <diretório-do-mod> --minecraft-jar <client.jar>`. O importador usa Pillow e lê o JAR do Minecraft apenas para as texturas de pedra e ardósia. As miniaturas em `images/dimensional-flux/` acompanham o site.
 
 Contribuições com traduções, melhorias de acessibilidade, correções no guia e ajustes na experiência 3D são bem-vindas por issues e pull requests.
 

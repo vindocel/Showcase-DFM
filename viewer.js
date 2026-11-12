@@ -57,7 +57,7 @@
   function meshGroup(rid){
     const def=DATA.geometries[rid],group=new T.Group();
     if(!def)throw new Error(t("ui.missing_geometry")+rid);
-    for(const part of def.meshes){const id=def.materials[part.tex],mesh=new T.Mesh(geometry(part,id),material(id));group.add(mesh);}
+    for(const part of def.meshes){const id=def.materials[part.tex],mesh=new T.Mesh(geometry(part,id),material(id));mesh.userData.networkTint=!!part.networkTint;if(mesh.material.transparent)mesh.renderOrder=2;group.add(mesh);}
     return group;
   }
   function buildMiner(asset,state,core){
@@ -141,7 +141,38 @@
     }
     return {root,animate(){},ownedMaterials,ownedGeometries};
   }
+  function buildFlux(asset,state){
+    const root=new T.Group(),ownedMaterials=[],tintedMaterials=[],motion=asset.flux||{};
+    const online=state==='active'||state==='idle'&&['controller','battery'].includes(motion.type);
+    function add(rid,parent=root){const group=meshGroup(rid);group.traverse(node=>{if(node.isMesh&&node.userData.networkTint){node.material=node.material.clone();node.material.color.setHex(state==='off'?0x8f8f97:0x52d9db);ownedMaterials.push(node.material);tintedMaterials.push(node.material);}});parent.add(group);return group;}
+    for(const rid of asset.models[state]||asset.models.normal||[])add(rid);
+    const chargeBars=(motion.chargeModels||[]).map((rid,i)=>{const group=add(rid);group.name='charge_'+(i+1);return group;});
+    const servo=motion.type==='receiver'?window.DF_FLUX_MOTION.receiver():null;
+    const particles=window.DF_FLUX_PARTICLES?.create(motion.type,state,T,textures,DATA.particles);
+    if(particles){root.add(particles.points);ownedMaterials.push(particles.material);}
+    let pivot;
+    if(motion.moving){
+      pivot=new T.Group();pivot.position.set(...motion.pivot);const piece=add(motion.moving[state],pivot);piece.position.set(...motion.pivot.map(v=>-v));root.add(pivot);
+    }
+    return {root,ownedMaterials,ownedGeometries:particles?[particles.geometry]:[],particles,
+      setParticlesEnabled(value){particles?.setEnabled(value);},
+      setNetworkColor(value){for(const mat of tintedMaterials)mat.color.set(state==='off'?'#8f8f97':value);particles?.setNetworkColor(value);},animate(seconds){
+      particles?.step(seconds);
+      const charge=state==='active'?Math.floor(seconds/.55)%9:8;
+      chargeBars.forEach((bar,i)=>{bar.visible=i<charge;});
+      if(!pivot||!online)return;
+      if(motion.type==='receiver'){
+        const [yaw,pitch,roll]=servo.sample(seconds);
+        pivot.rotation.set(pitch*RAD,yaw*RAD,roll*RAD,'YXZ');
+      }else{
+        const cycle=state==='active'?motion.activeTurnSeconds:motion.turnSeconds;
+        pivot.rotation.y=seconds*2*Math.PI/cycle;
+        pivot.position.y=motion.pivot[1]+Math.sin(seconds*2*Math.PI/motion.bobSeconds)*motion.bob;
+      }
+    }};
+  }
   function build(asset,state='normal',core='basic',fluids=['empty','empty'],code=['white','white','white']){
+    if(asset.kind==='flux_device')return buildFlux(asset,state);
     if(asset.tank)return buildTank(asset,fluids,code);
     if(asset.kind==='assembly'){
       const root=new T.Group(),pieces=[];
@@ -175,11 +206,13 @@
     }
     async setAsset(asset,state,core='basic',reset=true,fluids=['empty','empty'],code=['white','white','white']){
       await loadResources();const old=this.model;this.asset=asset;this.state=state;this.core=core;if(old){this.anchor.remove(old.root);for(const m of old.ownedMaterials||[])m.dispose();for(const g of old.ownedGeometries||[])g.dispose();}
-      this.model=build(asset,state,core,fluids,code);this.anchor.add(this.model.root);this.model.animate(0);this.model.root.updateMatrixWorld(true);
+      this.model=build(asset,state,core,fluids,code);this.model.setNetworkColor?.(this.networkColor||'#52d9db');this.model.setParticlesEnabled?.(this.particlesEnabled!==false);this.anchor.add(this.model.root);this.model.animate(0);this.model.root.updateMatrixWorld(true);
       this.anchor.position.set(0,0,0);this.anchor.updateMatrixWorld(true);const box=new T.Box3().setFromObject(this.model.root),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());this.anchor.position.copy(center).multiplyScalar(-1);this.extent=Math.max(size.x,size.y,size.z);this.baseRadius=this.extent*(asset.tank?3.2:2.75);this.time=0;
       this.camera.near=this.baseRadius*.025;this.camera.far=this.baseRadius*12;this.camera.updateProjectionMatrix();
       if(reset)this.home();this.resize();this.render();return this;
     }
+    setParticlesEnabled(value){this.particlesEnabled=!!value;this.model?.setParticlesEnabled?.(value);this.render();}
+    setNetworkColor(value){this.networkColor=value;this.model?.setNetworkColor?.(value);this.render();}
     home(){this.theta=this.asset?.kind==='book'?-.67:this.asset?.kind==='assembly'?.67:2.48;this.phi=1.05;this.radius=this.baseRadius;this.target.set(0,0,0);this.moveCamera();}
     view(which){if(which==='home'){this.home();return;}const south=this.asset?.kind==='book'||this.asset?.kind==='assembly';this.theta=which==='front'?(south?0:Math.PI):which==='back'?(south?Math.PI:0):this.theta;this.phi=which==='top'?.025:Math.PI/2;this.target.set(0,0,0);this.moveCamera();}
     moveCamera(){this.phi=Math.max(.02,Math.min(Math.PI-.02,this.phi));this.radius=Math.max(this.baseRadius*.34,Math.min(this.baseRadius*3,this.radius));this.camera.position.set(this.target.x+this.radius*Math.sin(this.phi)*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*Math.sin(this.phi)*Math.cos(this.theta));this.camera.lookAt(this.target);this.render();}

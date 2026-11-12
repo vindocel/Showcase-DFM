@@ -11,8 +11,8 @@
     return 0;
   }
   const versionsFor = file => [...new Set([...(Array.isArray(file?.versions) ? file.versions : []), file?.version].filter(isVersion))].sort((a, b) => compareVersions(b, a));
-  function normalize(project) {
-    if (project?.id !== 1733017) throw new Error('Unexpected CFWidget project.');
+  function normalize(project, expectedId = window.DFM_PROJECT_CONFIG?.curseforgeProjectId || 1733017) {
+    if (project?.id !== expectedId) throw new Error('Unexpected CFWidget project.');
     const files = Array.isArray(project.files) ? project.files : [];
     let latest = versionsFor(project.download).length ? project.download : null;
     if (!latest) {
@@ -24,7 +24,7 @@
     }
     const newestVersions = versionsFor(latest);
     return {
-      projectId: 1733017, source: 'cfwidget',
+      projectId: expectedId, source: 'cfwidget',
       latestMinecraftVersion: newestVersions[0] || null,
       minecraftVersions: [...new Set([...files.flatMap(versionsFor), ...newestVersions])].sort((a, b) => compareVersions(b, a)),
       downloads: count(project.downloads?.total),

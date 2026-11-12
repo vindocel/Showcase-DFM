@@ -2,6 +2,12 @@
 
 ## Navegação
 
+O cabeçalho compartilha dois menus entre as quatro páginas: **Explore os mods** leva às vitrines do Miner e do Dimensional Flux; **Guia completo** oferece seus respectivos guias. Os menus abrem com o cursor, toque ou teclado. O idioma acompanha os links.
+
+`dimensional-flux.html` apresenta os 9 modelos de blocos e do configurador 3D do Dimensional Flux, com modelos reais e animações. `dimensional-flux-guia.html` mostra apenas **Em construção**: os capítulos serão acrescentados quando o autor preparar o guia.
+
+O Dimensional Flux usa os projetos CurseForge `1785520` e Modrinth `ufMZiRnE`. Contagens indisponíveis aparecem como `—`, com caches separados dos dados do Miner. A indisponibilidade de páginas ainda não públicas não impede o uso da vitrine.
+
 `index.html` apresenta o mod, o catálogo de blocos, as máquinas e os links de download. `guia.html` reúne os 12 capítulos do guia, com busca, receitas, materiais, tabelas e montagem da mineradora.
 
 ## Catálogo 3D
@@ -11,6 +17,8 @@ Cada cartão abre um modelo interativo. Arraste para girar e use a roda do mouse
 As máquinas oferecem os estados desligado, idle e ativo. A mineradora permite selecionar núcleo básico, estabilizado ou nenhum núcleo. A pausa das animações e o giro automático da câmera são independentes. O livro pode ser observado aberto ou fechado, pela frente e por trás.
 
 ## Modelos e texturas
+
+Na vitrine do Dimensional Flux, Emissor e Receptor também oferecem o estado desconectado, com os cantos em aço neutro. As partículas usam os sprites originais do jogo e seguem o papel de cada dispositivo: saída no Emissor, atração no Receptor e Controlador, entrada e saída no topo da bateria e efeitos na coroa do Tesla. A paleta mistura violeta, azul e a cor escolhida para a rede. O botão **Partículas** desativa apenas esses efeitos, mantendo as texturas animadas, os cristais, a antena e o indicador de carga. A escolha acompanha a troca de dispositivo e de estado durante a visita.
 
 `assets.js` contém as geometrias e as imagens PNG incorporadas dos modelos, incluindo as texturas animadas. `images/` contém as miniaturas do catálogo e do destaque. `icons/` contém os ícones usados no guia. Esses recursos acompanham a vitrine e dispensam as pastas do acervo de backup.
 
