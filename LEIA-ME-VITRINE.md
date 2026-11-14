@@ -4,7 +4,7 @@
 
 O cabeçalho compartilha dois menus entre as quatro páginas: **Explore os mods** leva às vitrines do Miner e do Dimensional Flux; **Guia completo** oferece seus respectivos guias. Os menus abrem com o cursor, toque ou teclado. O idioma acompanha os links.
 
-`dimensional-flux.html` apresenta os 9 modelos de blocos e do configurador 3D do Dimensional Flux, com modelos reais e animações. `dimensional-flux-guia.html` mostra apenas **Em construção**: os capítulos serão acrescentados quando o autor preparar o guia.
+`dimensional-flux.html` apresenta os 9 modelos de blocos e do configurador 3D do Dimensional Flux, com modelos reais e animações. `dimensional-flux-guia.html` reúne os 12 capítulos do guia do Dimensional Flux, com busca, receitas, a tabela da bateria e dicas de itens; seus dados ficam em `dimensional-flux-guide-data.js`. Cada bloco do catálogo leva ao capítulo correspondente.
 
 O Dimensional Flux usa os projetos CurseForge `1785520` e Modrinth `ufMZiRnE`. Contagens indisponíveis aparecem como `—`, com caches separados dos dados do Miner. A indisponibilidade de páginas ainda não públicas não impede o uso da vitrine.
 

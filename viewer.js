@@ -213,7 +213,7 @@
     }
     setParticlesEnabled(value){this.particlesEnabled=!!value;this.model?.setParticlesEnabled?.(value);this.render();}
     setNetworkColor(value){this.networkColor=value;this.model?.setNetworkColor?.(value);this.render();}
-    home(){this.theta=this.asset?.kind==='book'?-.67:this.asset?.kind==='assembly'?.67:2.48;this.phi=1.05;this.radius=this.baseRadius;this.target.set(0,0,0);this.moveCamera();}
+    home(){this.theta=this.asset?.kind==='book'?-.67:this.asset?.kind==='assembly'?.67:2.48;this.phi=1.05;this.radius=this.baseRadius*(this.container.clientWidth<520?1.3:1);this.target.set(0,0,0);this.moveCamera();}
     view(which){if(which==='home'){this.home();return;}const south=this.asset?.kind==='book'||this.asset?.kind==='assembly';this.theta=which==='front'?(south?0:Math.PI):which==='back'?(south?Math.PI:0):this.theta;this.phi=which==='top'?.025:Math.PI/2;this.target.set(0,0,0);this.moveCamera();}
     moveCamera(){this.phi=Math.max(.02,Math.min(Math.PI-.02,this.phi));this.radius=Math.max(this.baseRadius*.34,Math.min(this.baseRadius*3,this.radius));this.camera.position.set(this.target.x+this.radius*Math.sin(this.phi)*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*Math.sin(this.phi)*Math.cos(this.theta));this.camera.lookAt(this.target);this.render();}
     resize(){let w=this.container.clientWidth,h=this.container.clientHeight;if(!w||!h)return;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(w/h<.8&&this.radius<this.baseRadius*1.15)this.radius=this.baseRadius*1.2;this.moveCamera();}

@@ -68,11 +68,11 @@ test('floating parts move around the native pivots and stop in offline or inacti
     assert.equal(pivot.position.x,a.flux.pivot[0]);assert.equal(pivot.position.z,a.flux.pivot[2]);
   }
 });
-test('Flux pages use their own assets and the unfinished guide has no fabricated chapters',()=>{
+test('Flux pages use their own assets and the Flux guide has its own data',()=>{
   const home=read('dimensional-flux.html'),guide=read('dimensional-flux-guia.html');
   assert.match(home,/data-mod="flux"/);assert.match(home,/dimensional-flux-assets\.js/);assert.doesNotMatch(home,/src="assets\.js/);
   assert.match(home,/dimensional-flux-info\.js/);assert.match(home,/projects\/1785520/);assert.match(home,/mod\/ufMZiRnE/);
-  assert.match(guide,/flux\.guide\.status/);assert.doesNotMatch(guide,/guide-data\.js|id="guide-reader"|id="guide-chapters"/);
+  assert.match(guide,/dimensional-flux-guide-data\.js/);assert.match(guide,/id="guide-reader"/);assert.doesNotMatch(guide,/src="(?:guide-data|assets|guide-references|guide-icons)\.js/);
   for(const file of ['index.html','guia.html','dimensional-flux.html','dimensional-flux-guia.html'])assert.match(read(file),/mod-navigation\.js/);
 });
 test('configurator glass retains alpha blending and does not write opaque depth',()=>{
@@ -176,7 +176,7 @@ test('mod menus open on hover and preserve the locale and selected page',()=>{
   assert.equal(panel.hidden,false);assert.equal(button.getAttribute('aria-expanded'),'true');
   assert.match(panel.children[1].href,/dimensional-flux\.html\?lang=pt$/);assert.equal(panel.children[1].getAttribute('aria-current'),'page');
   assert.match(guides.children[1].children[1].href,/dimensional-flux-guia\.html\?lang=pt$/);
-  assert.match(guides.children[1].children[1].textContent,/Em construção/);
+  assert.equal(guides.children[1].children[1].textContent,'Dimensional Flux');
   explore.emit('pointerleave',{pointerType:'mouse'});assert.equal(panel.hidden,true);
 });
 test('mod menus support keyboard, Escape, touch and outside clicks',()=>{
@@ -188,4 +188,20 @@ test('mod menus support keyboard, Escape, touch and outside clicks',()=>{
   button.emit('click');assert.equal(panel.hidden,false);
   guides.children[0].emit('click');assert.equal(panel.hidden,true);assert.equal(guides.children[1].hidden,false);
   doc.emit('pointerdown',{target:doc.body});assert.equal(guides.children[1].hidden,true);
+});
+test('Flux guide follows the in-game book: 12 chapters, localized texts, recipes and catalog links',()=>{
+  const chapters=['start','materials','networks','emitter','receiver','transfer','battery','controller','tesla','configurator','monitoring','trouble'];
+  for(const lang of ['en','pt']){
+    const ctx=dataRuntime(lang);vm.runInNewContext(read('dimensional-flux-guide-data.js'),ctx);vm.runInNewContext(read('localize-data.js'),ctx);
+    const guide=ctx.window.DFM_GUIDE;
+    assert.equal(guide.chapters.map(c=>c.id).join(),chapters.join());
+    const shown=[...guide.chapters.flatMap(c=>[c.title,...c.blocks.map(b=>b.text).filter(Boolean)]),...Object.values(guide.names),...Object.values(ctx.window.DFM_REFERENCES.names),...Object.values(guide.tables).flatMap(t=>[...t.headers,...t.rows.flat()]).filter(v=>typeof v==='string')];
+    for(const value of shown)assert.doesNotMatch(value,/^(?:i18n:|guide\.|flux\.)/,lang+' '+value);
+    for(const block of guide.chapters.flatMap(c=>c.blocks)){
+      if(block.type==='recipe'){const r=guide.recipes[block.id];assert.ok(r,block.id);assert.ok(ctx.window.DFM_ICONS[r.result.id],r.result.id);}
+      if(block.url)assert.match(block.url,/^https:\/\/www\.curseforge\.com\/minecraft\/mc-mods\//);
+    }
+    for(const asset of ctx.window.DFM_DATA.catalog)assert.ok(chapters.includes(asset.guide),asset.id);
+  }
+  assert.match(pt.messages['guide.dimensionalflux.battery.about'],/energia/);
 });

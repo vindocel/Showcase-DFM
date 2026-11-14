@@ -5,9 +5,9 @@ A vitrine reúne **Dimensional Flux Miner** e **Dimensional Flux** no mesmo site
 | Mod | Página | Guia | CurseForge | Modrinth |
 | --- | --- | --- | --- | --- |
 | Dimensional Flux Miner | `index.html` | `guia.html` | `1733017` | `vTLvFHBt` |
-| Dimensional Flux | `dimensional-flux.html` | `dimensional-flux-guia.html` (em construção) | `1785520` | `ufMZiRnE` |
+| Dimensional Flux | `dimensional-flux.html` | `dimensional-flux-guia.html` | `1785520` | `ufMZiRnE` |
 
-O Dimensional Flux tem um catálogo independente com os modelos, texturas e animações dos seus blocos, minérios e o configurador 3D. Seu guia permanece como uma página **Em construção**, aguardando o conteúdo do autor. Cada mod consulta apenas seus próprios identificadores e mantém caches independentes. Uma plataforma ainda não pública não impede a navegação; downloads desconhecidos aparecem como `—`, sem usar a contagem do outro mod.
+O Dimensional Flux tem um catálogo independente com os modelos, texturas e animações dos seus blocos, minérios e o configurador 3D, e um guia próprio com os 12 capítulos do livro do jogo. Os dois guias seguem a ordem, os títulos e os textos dos livros in-game de cada mod, em versão simplificada para a web. Cada mod consulta apenas seus próprios identificadores e mantém caches independentes. Uma plataforma ainda não pública não impede a navegação; downloads desconhecidos aparecem como `—`, sem usar a contagem do outro mod.
 
 Para testar localmente, abra `index.html` ou execute `python -m http.server 8765 --bind 127.0.0.1` nesta pasta e acesse `http://127.0.0.1:8765/`. Execute `node --test tests/*.test.*` para os testes e `node scripts/build-i18n.mjs --site` para validar o site estático. Esses comandos não criam commits nem publicam o site.
 
@@ -62,7 +62,7 @@ A vitrine usa HTML, CSS e JavaScript, com renderização 3D baseada em Three.js.
 | Área | Arquivos principais |
 | --- | --- |
 | Apresentação e catálogo | `index.html`, `app.js`, `styles.css` |
-| Guia e montagem das máquinas | `guia.html`, `guide.js`, `guide-data.js`, `assembly-guide.js` |
+| Guia e montagem das máquinas | `guia.html`, `dimensional-flux-guia.html`, `guide.js`, `guide-data.js`, `dimensional-flux-guide-data.js`, `assembly-guide.js` |
 | Modelos, texturas e visualizador | `assets.js`, `viewer.js` |
 | Traduções | `i18n/`, `language.js`, `localize-data.js` |
 | Integrações e dados locais | `cfwidget.js`, `project-info-ui.js`, `project-config.js`, `project-info.js` |

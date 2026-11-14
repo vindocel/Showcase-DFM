@@ -23,6 +23,9 @@ ASSETS = RES/'assets'
 textures, geometries, resolved = {}, {}, {}
 vanilla = zipfile.ZipFile(args.minecraft_jar)
 
+# Chapter of the Dimensional Flux guide (dimensional-flux-guia.html) opened by each catalog entry.
+GUIDE_CHAPTERS={'dimensional_controller': 'controller', 'dimensional_battery': 'battery', 'dimensional_emitter': 'emitter', 'dimensional_receiver': 'receiver', 'tesla_broadcaster': 'tesla', 'dimensional_block': 'materials', 'dimensional_flux_shard_ore': 'materials', 'deepslate_dimensional_flux_shard_ore': 'materials', 'dimensional_configurator': 'configurator'}
+
 def resource(rid, folder, suffix):
     namespace, name = rid.split(':', 1)
     path = f'assets/{namespace}/{folder}/{name}{suffix}'
@@ -124,7 +127,7 @@ def block(name): return export('dimensionalflux:block/'+name)
 def item(name): return export('dimensionalflux:item/'+name)
 catalog=[]
 def add(id,category,states,models,**extra):
-    catalog.append({'id':id,'category':category,'name':f'i18n:flux.catalog.{id}.name','description':f'i18n:flux.catalog.{id}.description','detail':f'i18n:flux.catalog.{id}.detail','states':states,'models':models,'kind':'flux_device','dimensions':'1 × 1 × 1','guide':'start','animation':len(states)>1,**extra})
+    catalog.append({'id':id,'category':category,'name':f'i18n:flux.catalog.{id}.name','description':f'i18n:flux.catalog.{id}.description','detail':f'i18n:flux.catalog.{id}.detail','states':states,'models':models,'kind':'flux_device','dimensions':'1 × 1 × 1','guide':GUIDE_CHAPTERS.get(id,'start'),'animation':len(states)>1,**extra})
 for name in ('controller','battery'):
     prefix='dimensional_'+name
     models={s:[block(prefix+'_base'+('_offline' if s=='off' else ''))] for s in ('off','idle','active')}
