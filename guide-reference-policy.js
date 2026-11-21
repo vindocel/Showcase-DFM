@@ -1,5 +1,5 @@
 // References are editorial: only items that help explain an action or mechanic.
-// Mirror of GuideReferences.POLICY in Dimensional Flux Miner (mc/26.1.2).
+// Mirror of GuideReferences.POLICY in Dimensional Flux Miner (production).
 (() => {
   const ids=list=>new Set(list.map(id=>id.includes(':')?id:'dimensionalfluxminer:'+id));
   window.DFM_REFERENCE_POLICY=Object.fromEntries(Object.entries({
@@ -27,6 +27,7 @@
     'tanks.personal':['minecraft:diamond'],
     'tanks.buckets':['minecraft:bucket'],
     'tanks.bottles':['minecraft:glass_bottle','minecraft:experience_bottle','liquid_experience'],
+    'tanks.nautilus':['minecraft:calcite','minecraft:nautilus_shell','minecraft:conduit','liquid_experience'],
     'tanks.conversions':['minecraft:sponge','minecraft:wet_sponge','minecraft:white_concrete_powder'],
     'dimensions.overworld':['basic_dimensional_core','stabilized_dimensional_core'],
     'dimensions.nether':['stabilized_dimensional_core'],
