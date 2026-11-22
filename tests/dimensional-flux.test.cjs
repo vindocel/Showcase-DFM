@@ -33,7 +33,7 @@ test('both languages resolve every Flux entry without replacing the Miner catalo
     assert.ok(!JSON.stringify(data.catalog).includes('i18n:'));
     assert.equal(data.catalog[0].name,lang==='en'?'Dimensional Controller':'Controlador Dimensional');
     const miner={window:{}};vm.runInNewContext(read('assets.js'),miner);
-    assert.equal(miner.window.DFM_DATA.catalog.length,21);
+    assert.equal(miner.window.DFM_DATA.catalog.filter(a=>a.listed!==false).length,19);
   }
 });
 test('all shipped Flux states build with real Three.js geometry and embedded textures',()=>{

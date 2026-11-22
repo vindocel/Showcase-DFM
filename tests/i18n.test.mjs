@@ -56,7 +56,7 @@ test('localized catalog and guide have no unresolved text tokens',async()=>{
   for(const lang of ['en','pt']){
     const context=runtime({en,pt},'?lang='+lang);
     for(const file of ['assets.js','guide-data.js','guide-references.js','localize-data.js'])vm.runInNewContext(await readFile(new URL(file,root),'utf8'),context);
-    assert.equal(context.window.DFM_DATA.catalog.length,21);
+    assert.equal(context.window.DFM_DATA.catalog.filter(a=>a.listed!==false).length,19);
     assert.equal(context.window.DFM_GUIDE.chapters.length,12);
     assert.equal(context.window.DFM_GUIDE.chapters[0].title,lang==='en'?'Introduction':'Introdução');
     assert.ok(!JSON.stringify(context.window.DFM_DATA.catalog).includes('i18n:'));

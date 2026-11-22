@@ -192,7 +192,7 @@
       return {root,animate(s){left.rotation.z=-s*Math.PI;right.rotation.z=s*Math.PI+Math.PI/2;}};
     }
     if(asset.kind==='fluid'){
-      const mat=material(asset.texture).clone();mat.side=T.DoubleSide;mat.transparent=true;mat.opacity=.92;mat.depthWrite=false;root.add(new T.Mesh(new T.BoxGeometry(1,.72,1),mat));return {root,animate(){},ownedMaterials:[mat]};
+      const mat=material(asset.textures?.[state]||asset.texture).clone();mat.side=T.DoubleSide;mat.transparent=true;mat.opacity=.92;mat.depthWrite=false;root.add(new T.Mesh(new T.BoxGeometry(1,.72,1),mat));return {root,animate(){},ownedMaterials:[mat]};
     }
     root.add(meshGroup(asset.models[state]||asset.models.normal));return {root,animate(){}};
   }
