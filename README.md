@@ -18,7 +18,9 @@ Uma vitrine interativa para conhecer o **Dimensional Flux Miner** antes de entra
 ## A experiência
 
 - **Catálogo 3D:** explore os blocos, gire os modelos e alterne os estados das máquinas para observar seu funcionamento.
+- **Cor do terminal:** experimente cores predefinidas ou personalizadas no terminal frontal da Mineradora, do Triturador e da Fornalha Elétrica. A escolha acompanha a troca de máquina e de estado; sem energia o terminal fica cinza, e sem núcleo a Mineradora mantém o aviso amarelo.
 - **Tanques dimensionais:** conheça o tanque simples e o duplo, seus canais entre dimensões e a automação de líquidos.
+- **Tanques bloqueados:** alterne entre desbloqueado e bloqueado para ver o cadeado na frente e na tampa, mantendo os líquidos selecionados.
 - **Guia completo:** consulte materiais, receitas, progressão, dimensões e configurações em uma página dedicada.
 - **Montagem visual:** veja a posição de cada bloco nas estruturas das máquinas em 3D.
 - **Detalhes dos itens:** ícones, texturas animadas e dicas ajudam a reconhecer os materiais durante a leitura.

@@ -34,7 +34,7 @@
   function material(id){
     if(materials.has(id))return materials.get(id);
     const resource=textures.get(id);if(!resource)throw new Error(t("ui.missing_texture")+id);
-    const name=resource.name.toLowerCase(),glass=name.includes('glass'),glow=name.includes('glow');
+    const name=resource.name.toLowerCase(),glass=name.includes('glass'),glow=name.includes('glow')||name.includes('electric_furnace_terminal');
     // Cull the reverse of solid surfaces so internal cube faces cannot leak at T-junctions.
     const opts={map:resource.tex,side:glass?T.DoubleSide:T.FrontSide,alphaTest:glass?.025:.08,transparent:glass,depthWrite:!glass};
     const mat=glow?new T.MeshBasicMaterial(opts):new T.MeshStandardMaterial({...opts,roughness:.94,metalness:.02});
@@ -57,7 +57,7 @@
   function meshGroup(rid){
     const def=DATA.geometries[rid],group=new T.Group();
     if(!def)throw new Error(t("ui.missing_geometry")+rid);
-    for(const part of def.meshes){const id=def.materials[part.tex],mesh=new T.Mesh(geometry(part,id),material(id));mesh.userData.networkTint=!!part.networkTint;if(mesh.material.transparent)mesh.renderOrder=2;group.add(mesh);}
+    for(const part of def.meshes){const id=def.materials[part.tex],mesh=new T.Mesh(geometry(part,id),material(id));mesh.userData.networkTint=!!part.networkTint;mesh.userData.terminalTint=!!part.terminalTint;if(mesh.material.transparent)mesh.renderOrder=2;group.add(mesh);}
     return group;
   }
   function buildMiner(asset,state,core){
@@ -66,7 +66,7 @@
     const mapping=asset.variants[stage],nodes=new Map(),motions={};
     for(const def of asset.native){
       const group=new T.Group();group.name=def.name;group.userData.origin=def.origin;group.rotation.order='ZYX';group.rotation.set(...def.rotation.map(x=>x*RAD),'ZYX');nodes.set(def.id,group);motions[def.name]=group;
-      for(const part of def.meshes){const id=mapping[part.tex],mesh=new T.Mesh(geometry(part,id),material(id));group.add(mesh);}
+      for(const part of def.meshes){const id=mapping[part.tex],mesh=new T.Mesh(geometry(part,id),material(id));mesh.userData.terminalTint=!!part.terminalTint&&state!=='off'&&core!=='none';group.add(mesh);}
     }
     for(const def of asset.native){
       const node=nodes.get(def.id),parent=nodes.get(def.parent),origin=parent?parent.userData.origin:[0,0,0];node.position.set(def.origin[0]-origin[0],def.origin[1]-origin[1],def.origin[2]-origin[2]);(parent||root).add(node);
@@ -99,7 +99,7 @@
       if(phase>=1.65&&phase<2.03)p[1]=111.6*(.5+.5*Math.cos(Math.PI*(phase-1.65)/.38));pose(p);
     }};
   }
-  function buildTank(asset,fluids,code=['white','white','white']){
+  function buildTank(asset,fluids,code=['white','white','white'],locked=false){
     const root=meshGroup(asset.models.normal),ownedMaterials=[],ownedGeometries=[];
     const dual=asset.tank.chambers===2;
     root.traverse(node=>{if(node.isMesh){if(node.material.transparent)node.renderOrder=2;if(node.material===materials.get('site:tank/empty_stripe')||node.material===materials.get('dimensionalfluxminer:block/dimensional_tank/solid_white'))node.visible=false;}});
@@ -132,6 +132,21 @@
     const lidCode=dual?
       [[8.46875,7.303571,9.03125,8.696429],[7.71875,7.303571,8.28125,8.696429],[6.96875,7.303571,7.53125,8.696429]]:
       [[8.546875,7.1875,9.203125,8.8125],[7.671875,7.1875,8.328125,8.8125],[6.796875,7.1875,7.453125,8.8125]];
+    if(locked){
+      const panel=new T.MeshBasicMaterial({color:0x15171f,side:T.DoubleSide}),lock=new T.MeshBasicMaterial({map:textures.get('site:tank/channel_lock').tex,color:0xe5b34d,transparent:true,alphaTest:.01,side:T.DoubleSide});ownedMaterials.push(panel,lock);
+      const rectangle=(x0,y0,x1,y1,z,mat,lid=false)=>{const mesh=add(new T.PlaneGeometry((x1-x0)/16,(y1-y0)/16),mat,lid?[(x0+x1)/2,z,(y0+y1)/2]:[(x0+x1)/2,(y0+y1)/2,z],lid?-Math.PI/2:0);mesh.userData.tankLockSurface=lid?'lid':'front';if(mat===lock){const uv=mesh.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));mesh.userData.tankLockIcon=true;}return mesh;};
+      const f=frontCode[0],end=frontCode[2],px=(f[2]-f[0])/6,py=(f[3]-f[1])/16,z=f[4]-.012;
+      rectangle(end[0],f[1]-4*py,f[2],f[3]+4*py,z,panel);
+      rectangle(end[0]-px,f[1]-3*py,f[2]+px,f[3]+3*py,z,panel);
+      let x=(end[0]+f[2])/2,y=(f[1]+f[3])/2,half=(f[3]-f[1])*.625;
+      rectangle(x-half,y-half,x+half,y+half,f[4]-.014,lock);
+      const l=lidCode[0],last=lidCode[2],lx=(l[2]-l[0])/6,lz=(l[3]-l[1])/16;
+      rectangle(last[0],l[1]-4*lz,l[2],l[3]+4*lz,16.04,panel,true);
+      rectangle(last[0]-lx,l[1]-3*lz,l[2]+lx,l[3]+3*lz,16.04,panel,true);
+      x=(last[0]+l[2])/2;y=(l[1]+l[3])/2;half=(l[3]-l[1])*.625;
+      rectangle(x-half,y-half,x+half,y+half,16.042,lock,true);
+      return {root,animate(){},ownedMaterials,ownedGeometries};
+    }
     for(let i=0;i<3;i++){
       const mat=new T.MeshBasicMaterial({color:DATA.tankCodeColors[code[i]]||DATA.tankCodeColors.white,side:T.DoubleSide});ownedMaterials.push(mat);
       const [x0,y0,x1,y1,z]=frontCode[i],front=add(new T.PlaneGeometry((x1-x0)/16,(y1-y0)/16),mat,[(x0+x1)/2,(y0+y1)/2,z]);
@@ -171,9 +186,9 @@
       }
     }};
   }
-  function build(asset,state='normal',core='basic',fluids=['empty','empty'],code=['white','white','white']){
+  function buildModel(asset,state='normal',core='basic',fluids=['empty','empty'],code=['white','white','white']){
     if(asset.kind==='flux_device')return buildFlux(asset,state);
-    if(asset.tank)return buildTank(asset,fluids,code);
+    if(asset.tank)return buildTank(asset,fluids,code,state==='locked');
     if(asset.kind==='assembly'){
       const root=new T.Group(),pieces=[];
       for(const slot of asset.slots){
@@ -196,6 +211,14 @@
     }
     root.add(meshGroup(asset.models[state]||asset.models.normal));return {root,animate(){}};
   }
+  function build(asset,state='normal',core='basic',fluids=['empty','empty'],code=['white','white','white']){
+    const model=buildModel(asset,state,core,fluids,code);if(!asset.terminalColor)return model;
+    const tinted=[];model.ownedMaterials??=[];
+    // The picker is sRGB. Apply that exact tint; HSL lightness clamping turns near-white pastels into saturated colors.
+    model.root.traverse(node=>{if(node.isMesh&&node.userData.terminalTint){node.material=node.material.clone();node.material.toneMapped=false;model.ownedMaterials.push(node.material);tinted.push(node.material);}});
+    model.setTerminalColor=value=>{for(const mat of tinted)mat.color.set(value);};
+    model.setTerminalColor('#45e5e9');return model;
+  }
   class Viewer{
     constructor(container){
       this.container=container;this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(35,1,.01,300);this.target=new T.Vector3();this.time=0;this.playing=true;this.autoRotate=false;this.asset=null;this.isOpen=false;this.theta=2.5;this.phi=1.05;this.radius=4;this.baseRadius=4;this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -206,13 +229,14 @@
     }
     async setAsset(asset,state,core='basic',reset=true,fluids=['empty','empty'],code=['white','white','white']){
       await loadResources();const old=this.model;this.asset=asset;this.state=state;this.core=core;if(old){this.anchor.remove(old.root);for(const m of old.ownedMaterials||[])m.dispose();for(const g of old.ownedGeometries||[])g.dispose();}
-      this.model=build(asset,state,core,fluids,code);this.model.setNetworkColor?.(this.networkColor||'#52d9db');this.model.setParticlesEnabled?.(this.particlesEnabled!==false);this.anchor.add(this.model.root);this.model.animate(0);this.model.root.updateMatrixWorld(true);
+      this.model=build(asset,state,core,fluids,code);this.model.setTerminalColor?.(this.terminalColor||'#45e5e9');this.model.setNetworkColor?.(this.networkColor||'#52d9db');this.model.setParticlesEnabled?.(this.particlesEnabled!==false);this.anchor.add(this.model.root);this.model.animate(0);this.model.root.updateMatrixWorld(true);
       this.anchor.position.set(0,0,0);this.anchor.updateMatrixWorld(true);const box=new T.Box3().setFromObject(this.model.root),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());this.anchor.position.copy(center).multiplyScalar(-1);this.extent=Math.max(size.x,size.y,size.z);this.baseRadius=this.extent*(asset.tank?3.2:2.75);this.time=0;
       this.camera.near=this.baseRadius*.025;this.camera.far=this.baseRadius*12;this.camera.updateProjectionMatrix();
       if(reset)this.home();this.resize();this.render();return this;
     }
     setParticlesEnabled(value){this.particlesEnabled=!!value;this.model?.setParticlesEnabled?.(value);this.render();}
     setNetworkColor(value){this.networkColor=value;this.model?.setNetworkColor?.(value);this.render();}
+    setTerminalColor(value){this.terminalColor=value;this.model?.setTerminalColor?.(value);this.render();}
     home(){this.theta=this.asset?.kind==='book'?-.67:this.asset?.kind==='assembly'?.67:2.48;this.phi=1.05;this.radius=this.baseRadius*(this.container.clientWidth<520?1.3:1);this.target.set(0,0,0);this.moveCamera();}
     view(which){if(which==='home'){this.home();return;}const south=this.asset?.kind==='book'||this.asset?.kind==='assembly';this.theta=which==='front'?(south?0:Math.PI):which==='back'?(south?Math.PI:0):this.theta;this.phi=which==='top'?.025:Math.PI/2;this.target.set(0,0,0);this.moveCamera();}
     moveCamera(){this.phi=Math.max(.02,Math.min(Math.PI-.02,this.phi));this.radius=Math.max(this.baseRadius*.34,Math.min(this.baseRadius*3,this.radius));this.camera.position.set(this.target.x+this.radius*Math.sin(this.phi)*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*Math.sin(this.phi)*Math.cos(this.theta));this.camera.lookAt(this.target);this.render();}

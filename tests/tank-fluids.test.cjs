@@ -67,3 +67,19 @@ test('all 16 code colors render in the same position on the front and lid of bot
     }
   }
 });
+
+test('both tanks expose locked previews with the original padlock on the front and lid, retaining liquids',()=>{
+  for(const id of ['dimensional_tank','dimensional_dual_tank']){
+    const asset=tank(id);assert.deepEqual(Array.from(asset.states),['normal','locked']);
+    const locked=viewer.build(asset,'locked','basic',['water','lava'],['red','blue','yellow']);
+    assert.equal(locked.root.children.filter(n=>n.userData.tankCodeSurface).length,0);
+    const icons=locked.root.children.filter(n=>n.userData.tankLockIcon);
+    assert.equal(icons.length,2);assert.deepEqual(Array.from(icons,n=>n.userData.tankLockSurface),['front','lid']);
+    icons.forEach(n=>assert.equal(n.material.map,viewer.textures.get('site:tank/channel_lock').tex));
+    assert.equal(locked.root.children.filter(n=>n.userData.tankLockSurface&&!n.userData.tankLockIcon).length,4);
+    assert.equal(liquidBoxes(locked).length,asset.tank.chambers);
+    const unlocked=viewer.build(asset,'normal','basic',['water','lava'],['red','blue','yellow']);
+    assert.equal(unlocked.root.children.filter(n=>n.userData.tankLockIcon).length,0);
+    assert.equal(unlocked.root.children.filter(n=>n.userData.tankCodeSurface).length,6);
+  }
+});

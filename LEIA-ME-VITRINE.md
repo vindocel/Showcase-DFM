@@ -14,7 +14,11 @@ O Dimensional Flux usa os projetos CurseForge `1785520` e Modrinth `ufMZiRnE`. C
 
 Cada cartão abre um modelo interativo. Arraste para girar e use a roda do mouse ou dois dedos para aproximar. As setas do teclado giram a câmera; `+` e `-` ajustam o zoom. `Esc` fecha a visualização.
 
+Os tanques simples e duplo oferecem as versões **Desbloqueado** e **Bloqueado**. A versão bloqueada troca o código de cores pelo cadeado dourado original do mod, na frente e na tampa, preservando os líquidos escolhidos. Ao desbloquear, o código reaparece.
+
 As máquinas oferecem os estados desligado, idle e ativo. A mineradora permite selecionar núcleo básico, estabilizado ou nenhum núcleo. A pausa das animações e o giro automático da câmera são independentes. O livro pode ser observado aberto ou fechado, pela frente e por trás.
+
+O seletor **Cor do terminal** oferece seis cores, uma cor personalizada e entrada hexadecimal para experimentar o terminal frontal animado da Mineradora, do Triturador e da Fornalha Elétrica. A escolha acompanha a troca de máquina e de estado durante a visita. A prévia aplica a cor escolhida sobre a textura neutra, preservando brancos e tons pastéis; as máquinas desligadas mantêm o terminal cinza, e a Mineradora sem núcleo mantém o aviso amarelo. Núcleos e rotores conservam suas cores.
 
 Os blocos de ambiente ficam agrupados em cartões com uma lista suspensa de variações: terreno (grama, terra, pedra, sedimento e terracota), vegetação (folhas, grama, grama alta e trepadeira), tronco (tronco, madeira e versões descascadas), tábuas (tábuas, escada, laje e cerca), portas e acessórios (porta, alçapão, portão, estante, placa de pressão e botão; ao escolher o portão aparecem os botões Fechado e Aberto) e fluidos (água corrompida e experiência líquida). As entradas antigas de terreno e fluidos continuam em `assets.js` com `listed: false` porque o guia usa seus ids nas dicas de item. Os modelos da madeira são gerados a partir dos modelos do mod e dos modelos vanilla que eles herdam.
 
