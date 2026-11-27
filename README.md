@@ -68,6 +68,7 @@ A vitrine usa HTML, CSS e JavaScript, com renderização 3D baseada em Three.js.
 | Modelos, texturas e visualizador | `assets.js`, `viewer.js` |
 | Traduções | `i18n/`, `language.js`, `localize-data.js` |
 | Integrações e dados locais | `cfwidget.js`, `project-info-ui.js`, `project-config.js`, `project-info.js` |
+| Montagem 3D do Bigger Reactors Rework | `montagem-bigger-reactors.html`, `brr-plant.js`, `brr-models.js`, `brr-plant.css` |
 | Identidade visual e imagens | `branding/`, `icons/`, `images/` |
 
 Os identificadores das duas plataformas, os caminhos das páginas e os diretórios de imagens de cada mod são configurados em `project-config.js`. O atributo `data-mod="flux"` seleciona o Dimensional Flux; as páginas existentes continuam usando o Miner. `mod-navigation.js` e `mod-navigation.css` definem os menus compartilhados. Os dados locais e os testes devem acompanhar alterações de projeto.

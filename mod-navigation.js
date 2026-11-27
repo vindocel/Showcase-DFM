@@ -3,7 +3,8 @@
   const t = (key) => window.DFM_I18N.t(key);
   const nav = document.querySelector('.header-actions nav');
   if (!nav) return;
-  const currentMod = document.body.dataset.mod === 'flux' ? 'flux' : 'miner';
+  // Pages of other mods (such as the Bigger Reactors Rework plant viewer) keep the shared menus without a current mod.
+  const currentMod = { flux: 'flux', brr: 'brr' }[document.body.dataset.mod] || 'miner';
   const currentGuide = document.body.classList.contains('guide-page');
   const projects = [
     { id: 'miner', name: 'Dimensional Flux Miner', home: 'index.html', guide: 'guia.html', icon: 'favicon.svg' },

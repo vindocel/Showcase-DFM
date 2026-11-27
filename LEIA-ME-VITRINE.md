@@ -38,6 +38,10 @@ Em Dimensões, cada família ocupa um espaço fixo que alterna entre variantes a
 
 As tabelas mostram os valores padrão do mod. Configurações do servidor, datapacks e mods instalados podem alterar os valores em jogo. As instruções sobre controles das máquinas e atalhos se aplicam ao Minecraft.
 
+## Montagem do Bigger Reactors Rework
+
+`montagem-bigger-reactors.html` não aparece nos menus. Ela abre pelo link que o bot do servidor gera para cada cálculo de usina e mostra o reator, o trocador de calor e a turbina em 3D com os modelos e as texturas do jogo, líquidos animados e o rotor girando, com camadas, vidro por bloco, filtro por máquina, portas destacadas, resumo e lista de materiais. A montagem vai na parte do link depois do `#`, que o navegador não envia ao servidor: nada é registrado nem guardado.
+
 ## Idiomas
 
 Os textos estão em `i18n/*.json`. O inglês é o idioma padrão; a escolha do visitante é preservada no navegador e nos links entre as páginas. O menu usa os metadados de cada arquivo. Consulte `i18n/README.md` para traduzir ou adicionar um idioma.
