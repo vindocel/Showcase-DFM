@@ -53,3 +53,15 @@
   .mobile-menu-toggle,.mobile-menu{display:grid}
 }
 @media(prefers-reduced-motion:reduce){.mobile-menu,.mobile-section-body,.mobile-chevron,.mobile-menu-toggle path{transition:none}}
+/* Discord invite: beside GitHub on wide screens, a square icon next to the menu button on small ones. */
+.community-links{display:flex;align-items:center;gap:8px}
+.discord-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);padding:8px 14px;border-radius:5px;color:var(--ink);font-size:12px;transition:color .2s,border-color .2s,background .2s}
+.discord-pill svg{width:15px;height:15px;color:#8b96f8;transition:color .2s}
+.discord-pill:hover{color:#fff;border-color:#5865f2;background:#5865f2}.discord-pill:hover svg{color:#fff}
+.discord-pill:focus-visible,.discord-link:focus-visible{outline:2px solid #5865f2;outline-offset:3px}
+.discord-link{display:none;place-items:center;width:36px;height:36px;border:1px solid #3c485b;border-radius:6px;color:#c7dee7;background:#19212e;flex:none;transition:color .2s,border-color .2s,background .2s}
+.discord-link svg{width:18px;height:18px}.discord-link:hover{color:#fff;border-color:#5865f2;background:#5865f2}
+@media(max-width:760px){.discord-pill{display:none}.discord-link{display:grid}}
+/* GitHub and Discord buttons share one layout: icon, name, arrow. */
+nav .github-link{display:inline-flex;align-items:center;gap:7px}nav .github-link .link-icon{width:15px;height:15px;flex:none}
+nav .github-link span{padding-left:5px}.discord-pill .link-arrow{padding-left:5px;color:#8b96f8;transition:color .2s}.discord-pill:hover .link-arrow{color:#fff}

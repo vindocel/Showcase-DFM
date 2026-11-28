@@ -1,0 +1,37 @@
+/* Bigger Reactors Rework home page (under construction): a reactor being built, block by block. */
+.brr-home .eyebrow{color:#f0a03c}.brr-home .signal-dot{background:#f0a03c;box-shadow:0 0 10px #f0a03c66}
+.brr-home .primary-button{background:#f0a03c}.brr-home .primary-button:hover{background:#f6bb6b}
+.brr-home .guide-link-hero{color:#7fe3e5}
+.brr-home-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;min-height:560px;padding-block:40px}
+.brr-home-copy h1{font-size:clamp(44px,5vw,68px);letter-spacing:-3px;line-height:1.05;margin:26px 0 22px}
+.brr-home-copy p{max-width:440px;color:#a7acb4;line-height:1.85}
+.brr-build{position:relative;height:440px;display:grid;place-items:center;perspective:1600px}
+.brr-build-stage{--s:58px;position:relative;z-index:1;width:0;height:0;transform-style:preserve-3d;transform:translateY(60px) rotateX(-30deg) rotateY(-45deg)}
+.brr-build-shadow{position:absolute;z-index:0;bottom:58px;left:50%;width:300px;height:70px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#f0a03c22,transparent 70%);filter:blur(6px)}
+.brr-cube{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);transform-style:preserve-3d;transform:translate3d(calc(var(--x) * var(--s)),calc(var(--y) * var(--s) * -1),calc(var(--z) * var(--s)))}
+.brr-face{position:absolute;inset:0;background-image:var(--side);background-size:100% 100%;image-rendering:pixelated;backface-visibility:hidden}
+.brr-face.top{background-image:var(--top,var(--side));transform:rotateX(90deg) translateZ(calc(var(--s) / 2))}
+.brr-face.front{transform:translateZ(calc(var(--s) / 2));filter:brightness(.8)}
+.brr-face.back{transform:rotateY(180deg) translateZ(calc(var(--s) / 2));filter:brightness(.8)}
+.brr-face.right{transform:rotateY(90deg) translateZ(calc(var(--s) / 2));filter:brightness(.6)}
+.brr-face.left{transform:rotateY(-90deg) translateZ(calc(var(--s) / 2));filter:brightness(.6)}
+/* Animated terminal: 11 frames of 12 game ticks each, as in the game. */
+.brr-face.terminal{background-size:100% 1100%;animation:brr-terminal 6.6s steps(11) infinite}
+@keyframes brr-terminal{from{background-position:0 0}to{background-position:0 110%}}
+/* Two whole casing blocks drop, one after the other, into the corners outlined on the stack; then both fade and the
+   build starts over. Opacity is animated on the faces: on the cube itself it would flatten the 3D block. */
+/* The outline is a hair larger than the block, so it stays on top of it, just as thick, after the block lands. */
+.brr-ghost{transform:translate3d(calc(var(--x) * var(--s)),calc(var(--y) * var(--s) * -1),calc(var(--z) * var(--s))) scale3d(1.05,1.05,1.05)}
+.brr-ghost .brr-face{background:none;outline:2px dashed #f0a03cb3;outline-offset:-1px;filter:none}
+.brr-drop{animation:brr-drop-a 6s cubic-bezier(.55,0,.35,1) infinite}.brr-drop .brr-face{animation:brr-fade-a 6s linear infinite}
+.brr-drop.second{animation-name:brr-drop-b}.brr-drop.second .brr-face{animation-name:brr-fade-b}
+@keyframes brr-drop-a{
+  0%{transform:translate3d(calc(var(--x) * var(--s)),calc((var(--y) + 3.5) * var(--s) * -1),calc(var(--z) * var(--s)))}
+  25%,100%{transform:translate3d(calc(var(--x) * var(--s)),calc(var(--y) * var(--s) * -1),calc(var(--z) * var(--s)))}}
+@keyframes brr-drop-b{
+  0%,30%{transform:translate3d(calc(var(--x) * var(--s)),calc((var(--y) + 3.5) * var(--s) * -1),calc(var(--z) * var(--s)))}
+  55%,100%{transform:translate3d(calc(var(--x) * var(--s)),calc(var(--y) * var(--s) * -1),calc(var(--z) * var(--s)))}}
+@keyframes brr-fade-a{0%{opacity:0}6%,86%{opacity:1}96%,100%{opacity:0}}
+@keyframes brr-fade-b{0%,30%{opacity:0}36%,86%{opacity:1}96%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.brr-drop,.brr-drop .brr-face,.brr-face.terminal{animation:none}}
+@media (max-width:860px){.brr-home-hero{grid-template-columns:1fr;min-height:0}.brr-build{height:360px}.brr-build-stage{--s:46px}}

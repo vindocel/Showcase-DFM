@@ -339,7 +339,7 @@
         }
         for (const [face, data] of Object.entries(element.faces)) {
           if (options.skip && options.skip(face, data)) continue;
-          const clamp = options.clampTop && options.clampTop(data.t);
+          const clamp = options.clampFluid && options.clampFluid(data.t);
           if (data.c && options.cull) {
             const dir = directionOf(new T.Vector3(...STEP[data.c]).applyMatrix3(normalMatrix));
             if (options.cull(dir)) continue;
@@ -347,7 +347,12 @@
           const corners = FACE_CORNERS[face].map(([x, y, z]) => {
             const v = new T.Vector3(x ? to[0] : from[0], y ? to[1] : from[1], z ? to[2] : from[2]);
             if (elementMatrix) v.applyMatrix4(elementMatrix);
-            if (clamp && v.y > 15 / 16) v.y = 15 / 16;
+            if (clamp) {
+              // Liquid surfaces stay one pixel inside the block, never on a face another block or the rod frame draws.
+              v.x = Math.min(15 / 16, Math.max(1 / 16, v.x)); v.z = Math.min(15 / 16, Math.max(1 / 16, v.z));
+              if (clamp.top && v.y > 15 / 16) v.y = 15 / 16;
+              if (clamp.bottom && v.y < 1 / 16) v.y = 1 / 16;
+            }
             return v.applyMatrix4(matrix);
           });
           const [u0, v0, u1, v1] = data.uv.map(v => v / 16), shift = (data.r || 0) / 90;
@@ -474,6 +479,8 @@
       if (look === 'fade' || look === 'patchfade') { material.transparent = true; material.depthWrite = false; material.opacity = .16; }
       else if (mode === 2 || look === 'fluid' || look === 'steam') { material.transparent = true; material.depthWrite = look === 'fluid' && mode !== 2; }
       else if (mode === 1) material.alphaTest = .5;
+      // Liquids are drawn a little behind any block face that shares their plane, so the two never flicker.
+      if (/\/fluid\/|heated\/|water_still/.test(id)) { material.polygonOffset = true; material.polygonOffsetFactor = 1; material.polygonOffsetUnits = 4; }
       if (look === 'steam') material.depthWrite = false;
       if (look.startsWith('patch')) { material.polygonOffset = true; material.polygonOffsetFactor = -1; material.polygonOffsetUnits = -1; if (look === 'patch') material.alphaTest = .5; }
       materialCache.set(key, material); return material;
@@ -651,7 +658,7 @@
         let hidden = 0;
         if (index > 0 && bottom <= EPS) hidden |= faceMask('down');
         if (index + 1 < height && top >= 1 - EPS) hidden |= faceMask('up');
-        const inset = .5 / 16;
+        const inset = 1 / 16;
         // A visible surface on the block boundary would fight with the casing face there: keep it one pixel inside.
         const low = bottom <= EPS && !(hidden & faceMask('down')) ? 1 / 16 : bottom;
         const high = top >= 1 - EPS && !(hidden & faceMask('up')) ? 15 / 16 : top;
@@ -803,8 +810,9 @@
             return (mask & flag) !== 0;
           };
           // A liquid surface left at the rod's top would fight with its end cap: one pixel lower, as the coolant.
-          const clampTop = sprite => sprite.includes('liquid_uranium') ? !(mask & 4) : sprite.includes('fluid_cyanite') ? !(mask & 16) : false;
-          for (const variant of stateModels(block, p)) builder.model(variant.model, variant, place, { look, cull, skip, cell, clampTop });
+          const clampFluid = sprite => sprite.includes('liquid_uranium') ? { top: !(mask & 4), bottom: !(mask & 8) }
+            : sprite.includes('fluid_cyanite') ? { top: !(mask & 16), bottom: !(mask & 32) } : null;
+          for (const variant of stateModels(block, p)) builder.model(variant.model, variant, place, { look, cull, skip, cell, clampFluid });
         } else {
           for (const variant of stateModels(block, props(cell, block, whole))) builder.model(variant.model, variant, place, { look, cull, cell });
           if (GLASS.has(block) && whole) glassCorners(builder, cell, block, place, cull, fade ? 'patchfade' : 'patch');
@@ -905,12 +913,15 @@
           target.set(m.offset[0] + m.layout.size[0] / 2 - center.x, m.offset[1] + m.layout.size[1] / 2 - center.y, m.offset[2] + m.layout.size[2] / 2 - center.z);
           radius = Math.max(...m.layout.size) * 2.2 + 6;
         } else { target.set(0, 0, 0); radius = overview; }
-        rebuild(); moveCamera();
+        layerRange(); moveCamera();
       });
       machineBar.append(button);
     }
-    layerInput.max = String(maxY + 1);
-    const showLayer = () => { layer = Number(layerInput.value); layerLabel.textContent = layer === 0 ? t('brr.all_layers') : t('brr.layer_n', { n: layer, total: maxY + 1 }); rebuild(); };
+    // The layer slider covers the whole plant, or only the machine being shown.
+    const layerCount = () => machineFilter < 0 ? maxY + 1 : machines[machineFilter].size[1];
+    const showLayer = () => { layer = Number(layerInput.value); layerLabel.textContent = layer === 0 ? t('brr.all_layers') : t('brr.layer_n', { n: layer, total: layerCount() }); rebuild(); };
+    const layerRange = () => { layerInput.max = String(layerCount()); if (Number(layerInput.value) > layerCount()) layerInput.value = String(layerCount()); showLayer(); };
+    layerInput.max = String(layerCount());
     layerInput.addEventListener('input', showLayer);
     root.querySelectorAll('[data-casing]').forEach(button => button.addEventListener('click', () => {
       casingMode = button.dataset.casing; root.querySelectorAll('[data-casing]').forEach(b => b.setAttribute('aria-pressed', String(b === button))); rebuild();

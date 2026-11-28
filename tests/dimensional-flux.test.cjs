@@ -183,7 +183,7 @@ test('mod menus support keyboard, Escape, touch and outside clicks',()=>{
   const {doc,explore,guides}=navigation(),[button,panel]=explore.children;
   explore.emit('pointerenter',{pointerType:'touch'});assert.equal(panel.hidden,true);
   button.emit('keydown',{key:'ArrowDown'});assert.equal(doc.activeElement,panel.children[0]);
-  panel.emit('keydown',{key:'ArrowUp'});assert.equal(doc.activeElement,panel.children[1]);
+  panel.emit('keydown',{key:'ArrowUp'});assert.equal(doc.activeElement,panel.children[panel.children.length-1]);
   panel.emit('keydown',{key:'Escape'});assert.equal(panel.hidden,true);assert.equal(doc.activeElement,button);
   button.emit('click');assert.equal(panel.hidden,false);
   guides.children[0].emit('click');assert.equal(panel.hidden,true);assert.equal(guides.children[1].hidden,false);

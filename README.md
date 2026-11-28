@@ -68,6 +68,7 @@ A vitrine usa HTML, CSS e JavaScript, com renderização 3D baseada em Three.js.
 | Modelos, texturas e visualizador | `assets.js`, `viewer.js` |
 | Traduções | `i18n/`, `language.js`, `localize-data.js` |
 | Integrações e dados locais | `cfwidget.js`, `project-info-ui.js`, `project-config.js`, `project-info.js` |
+| Bigger Reactors Rework (página em construção) | `bigger-reactors.html`, `brr-home.js`, `brr-home.css`, `images/brr-home/` |
 | Montagem 3D do Bigger Reactors Rework | `montagem-bigger-reactors.html`, `brr-plant.js`, `brr-models.js`, `brr-plant.css` |
 | Identidade visual e imagens | `branding/`, `icons/`, `images/` |
 

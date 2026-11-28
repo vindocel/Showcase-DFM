@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <title>Bigger Reactors Rework</title>
-  <path d="M32 4 56 18v28L32 60 8 46V18Z" fill="#1a2738" stroke="#f0a03c" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M32 13 48 22.5v19L32 51 16 41.5v-19Z" fill="none" stroke="#52d9db" stroke-width="2" stroke-opacity=".55" stroke-linejoin="round"/>
-  <rect x="21" y="22" width="5" height="20" rx="1.5" fill="#52d9db"/>
-  <rect x="29.5" y="19" width="5" height="26" rx="1.5" fill="#b8f36a"/>
-  <rect x="38" y="22" width="5" height="20" rx="1.5" fill="#52d9db"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="logo-title" shape-rendering="geometricPrecision">
+  <title id="logo-title">Bigger Reactors Rework</title>
+  <g transform="translate(5.3295 5.3295) scale(3.150043)">
+    <path fill="#F0A03C" fill-rule="evenodd" d="M1.5936 4.4985L1.5936 12.4349L8.4667 16.4031L15.3398 12.4349L15.3398 4.4985L8.4667 0.5303ZM2.6478 11.8262L2.6478 5.1072L8.4667 1.7476L14.2855 5.1072L14.2855 11.8262L8.4667 15.1857Z"/>
+    <path fill="#52D9DB" fill-rule="evenodd" d="M3.9848 5.8791L3.9848 11.0543L8.4667 13.6418L12.9485 11.0543L12.9485 5.8791L8.4667 3.2915ZM4.4923 10.7613L4.4923 6.1721L8.4667 3.8775L12.441 6.1721L12.441 10.7613L8.4667 13.0558Z"/>
+    <path fill="#52D9DB" fill-rule="evenodd" d="M5.5609 11.1082L6.8817 11.1082L6.8817 5.8251L5.5609 5.8251L5.5609 11.1082Z"/>
+    <path fill="#52D9DB" fill-rule="evenodd" d="M10.0516 11.1082L11.3724 11.1082L11.3724 5.8251L10.0516 5.8251L10.0516 11.1082Z"/>
+    <path fill="#B8F36A" fill-rule="evenodd" d="M7.8063 11.9007L9.1271 11.9007L9.1271 5.0326L7.8063 5.0326L7.8063 11.9007Z"/>
+  </g>
 </svg>
