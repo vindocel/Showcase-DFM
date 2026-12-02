@@ -4,6 +4,11 @@
   const data=window.DFM_GUIDE,catalog=window.DFM_DATA?.catalog||[],root=document.querySelector('#guide-reader'),menu=document.querySelector('#guide-chapters'),search=document.querySelector('#guide-search'),select=document.querySelector('#guide-select');
   const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),plain=s=>s.replace(/§./g,''),fmt=n=>typeof n==='number'?n.toLocaleString(window.DFM_I18N.locale,{maximumFractionDigits:n>=100?0:n>=10?1:3}):n;
   const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
+  const version=document.querySelector('#guide-version');
+  if(version&&data.version){
+    version.textContent=t((data.keyPrefix||'guide.dimensionalfluxminer.')+'cover.version').replace('%s',data.version);
+    version.hidden=false;
+  }
   let current='start';
   function rich(tag,text,cls,key){const node=el(tag,cls);let target=node;const colors={'§0':'#b3bdca','§1':'#7899ff','§2':'#73c887','§3':'#62c7ce','§4':'#ff7777','§5':'#b58bf2','§6':'#ffad55','§7':'#b9c3d0','§8':'#9aa9bd','§9':'#7899ff','§a':'#7ee39a','§b':'#69e1e4','§c':'#ff7777','§d':'#ed8bde','§e':'#ffe075','§f':'#edf3ff'};for(const token of text.split(/(§.)/)){if(token.startsWith('§')){target=token==='§r'?node:el('span','guide-rich-color');if(target!==node){if(colors[token])target.style.color=colors[token];if(token==='§l')target.style.fontWeight='700';node.append(target);}}else if(tag==='p')window.DFM_GUIDE_INTERACTIONS.appendText(target,token,key);else target.append(document.createTextNode(token));}return node;}
   function name(id){return data.names[id]||id.split(':').pop().replaceAll('_',' ');}

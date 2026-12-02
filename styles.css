@@ -60,6 +60,9 @@ select{background:#1a2a40;border-color:#3b557a;color:#c5d6ed}.inspector[data-kin
 
 @media(min-width:761px){.inspector:has(#tank-fluid-section:not([hidden])) .model-info{max-height:min(620px,calc(100dvh - 150px));overflow-y:auto}}
 
+.segmented:has([data-state=charging]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#network-color-section.color-controls-inactive{visibility:hidden}
+
 .catalog-grid .asset-card[data-open=dimensional_flux_miner],.catalog-grid:has(.machine-card:nth-child(3)) .asset-card[data-open=dimensional_flux_miner]{grid-column:span 2}@media(min-width:1051px){.catalog-grid:has(.machine-card:nth-child(3)) .asset-card[data-open=dimensional_flux_miner]{grid-column:span 8}}
 
 .catalog-grid .asset-card[data-open=dimensional_flux_miner] .asset-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}

@@ -17,5 +17,11 @@
   hex.addEventListener('input',()=>{const value=hex.value.startsWith('#')?hex.value:'#'+hex.value;apply(value);});
   hex.addEventListener('blur',()=>{hex.value=color.toUpperCase();});
   document.querySelector('#network-color-reset').addEventListener('click',()=>apply('#52d9db'));
-  window.DF_FLUX_COLOR={sync(asset){section.hidden=!asset.flux;apply(color);}};
+  window.DF_FLUX_COLOR={sync(asset,state){
+    section.hidden=!asset.flux;
+    const wrench=state==='wrench';
+    section.classList.toggle('color-controls-inactive',wrench);
+    section.inert=wrench;
+    apply(color);
+  }};
 })();

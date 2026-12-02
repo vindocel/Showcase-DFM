@@ -158,29 +158,40 @@
   }
   function buildFlux(asset,state){
     const root=new T.Group(),ownedMaterials=[],tintedMaterials=[],motion=asset.flux||{};
-    const online=state==='active'||state==='idle'&&['controller','battery'].includes(motion.type);
+    const batteryFlow=state==='charging'||state==='discharging';
+    const online=state==='active'||state==='wrench'||batteryFlow||state==='idle'&&['controller','battery'].includes(motion.type);
     function add(rid,parent=root){const group=meshGroup(rid);group.traverse(node=>{if(node.isMesh&&node.userData.networkTint){node.material=node.material.clone();node.material.color.setHex(state==='off'?0x8f8f97:0x52d9db);ownedMaterials.push(node.material);tintedMaterials.push(node.material);}});parent.add(group);return group;}
     for(const rid of asset.models[state]||asset.models.normal||[])add(rid);
     const chargeBars=(motion.chargeModels||[]).map((rid,i)=>{const group=add(rid);group.name='charge_'+(i+1);return group;});
     const servo=motion.type==='receiver'?window.DF_FLUX_MOTION.receiver():null;
     const particles=window.DF_FLUX_PARTICLES?.create(motion.type,state,T,textures,DATA.particles);
-    if(particles){root.add(particles.points);ownedMaterials.push(particles.material);}
+    const arcs=motion.type==='tesla'&&state==='active'?window.DF_TESLA_ARCS?.create(T):null;
+    const ownedGeometries=[];
+    if(arcs){root.add(arcs.group);ownedMaterials.push(...arcs.materials);ownedGeometries.push(...arcs.geometries);}
+    if(particles){root.add(particles.points);ownedMaterials.push(particles.material);ownedGeometries.push(particles.geometry);}
     let pivot;
     if(motion.moving){
       pivot=new T.Group();pivot.position.set(...motion.pivot);const piece=add(motion.moving[state],pivot);piece.position.set(...motion.pivot.map(v=>-v));root.add(pivot);
     }
-    return {root,ownedMaterials,ownedGeometries:particles?[particles.geometry]:[],particles,
-      setParticlesEnabled(value){particles?.setEnabled(value);},
-      setNetworkColor(value){for(const mat of tintedMaterials)mat.color.set(state==='off'?'#8f8f97':value);particles?.setNetworkColor(value);},animate(seconds){
+    return {root,ownedMaterials,ownedGeometries,particles,
+      setParticlesEnabled(value){particles?.setEnabled(value);arcs?.setEnabled(value);},
+      setNetworkColor(value){if(state!=='wrench')for(const mat of tintedMaterials)mat.color.set(state==='off'?'#8f8f97':value);particles?.setNetworkColor(value);},animate(seconds){
       particles?.step(seconds);
-      const charge=state==='active'?Math.floor(seconds/.55)%9:8;
+      arcs?.step(seconds);
+      if(state==='wrench'){
+        // The game's HSB cycle uses sRGB with 85% saturation and full brightness.
+        const hue=seconds%6,channel=offset=>1-.85*Math.max(0,Math.min(1,Math.min((hue+offset)%6,4-(hue+offset)%6)));
+        for(const mat of tintedMaterials)mat.color.setRGB(channel(5),channel(3),channel(1),T.SRGBColorSpace);
+      }
+      const step=Math.floor(seconds/.55)%9;
+      const charge=state==='charging'?step:state==='discharging'?8-step:8;
       chargeBars.forEach((bar,i)=>{bar.visible=i<charge;});
       if(!pivot||!online)return;
       if(motion.type==='receiver'){
         const [yaw,pitch,roll]=servo.sample(seconds);
         pivot.rotation.set(pitch*RAD,yaw*RAD,roll*RAD,'YXZ');
       }else{
-        const cycle=state==='active'?motion.activeTurnSeconds:motion.turnSeconds;
+        const cycle=state==='active'||batteryFlow?motion.activeTurnSeconds:motion.turnSeconds;
         pivot.rotation.y=seconds*2*Math.PI/cycle;
         pivot.position.y=motion.pivot[1]+Math.sin(seconds*2*Math.PI/motion.bobSeconds)*motion.bob;
       }

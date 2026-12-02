@@ -17,6 +17,7 @@ function viewerRuntime() {
   vm.runInNewContext(read('vendor/three.js'),ctx);
   vm.runInNewContext(read('flux-motion.js'),ctx);
   vm.runInNewContext(read('flux-particles.js'),ctx);
+  vm.runInNewContext(read('flux-tesla-arcs.js'),ctx);
   vm.runInNewContext(read('viewer.js'),ctx);
   for(const [id,entry] of Object.entries(ctx.window.DFM_DATA.textures)) {
     const png=Buffer.from(entry.src.split(',')[1],'base64');
@@ -42,7 +43,7 @@ test('all shipped Flux states build with real Three.js geometry and embedded tex
     assert.ok(fs.existsSync(path.join(root,'images/dimensional-flux',asset.id+'.png')));
     for(const state of asset.states){
       const built=w.DFMViewer.build(asset,state);built.animate(0);built.animate(.37);
-      let faces=0;built.root.traverse(node=>{if(node.isMesh){faces++;const g=node.geometry;
+      let faces=0;built.root.traverse(node=>{if(node.isMesh&&node.parent.name!=='tesla_arcs'){faces++;const g=node.geometry;
         assert.equal(g.attributes.position.count,g.attributes.normal.count);
         assert.equal(g.attributes.position.count,g.attributes.uv.count);
         assert.ok(Array.from(g.attributes.position.array).every(Number.isFinite));
@@ -57,7 +58,7 @@ test('all shipped Flux states build with real Three.js geometry and embedded tex
 test('floating parts move around the native pivots and stop in offline or inactive states',()=>{
   const w=viewerRuntime();
   for(const id of ['dimensional_controller','dimensional_battery','tesla_broadcaster','dimensional_configurator','dimensional_receiver']){
-    const a=w.DFM_DATA.catalog.find(a=>a.id===id),on=w.DFMViewer.build(a,'active'),pivot=on.root.children.at(-1);
+    const a=w.DFM_DATA.catalog.find(a=>a.id===id),on=w.DFMViewer.build(a,a.defaultState||'active'),pivot=on.root.children.at(-1);
     on.animate(0);const before=pivot.rotation.toArray().slice(0,3);
     const samples=id==='dimensional_receiver'?[.5,1,1.5,2,3,5]:[.37];let moved=false;
     for(const time of samples){on.animate(time);if(pivot.rotation.toArray().slice(0,3).some((v,i)=>Math.abs(v-before[i])>1e-8))moved=true;}
@@ -89,12 +90,35 @@ test('network color affects only tinted parts, stays neutral offline and persist
   before.forEach(([mat,color])=>assert.equal(mat.color.getHexString(),color));
   const off=w.DFMViewer.build(a,'off');off.setNetworkColor('#f08a24');off.root.traverse(n=>{if(n.isMesh&&n.userData.networkTint)assert.equal(n.material.color.getHexString(),'8f8f97');});
 });
-test('battery charge gauge steps upward, resets, and remains steady outside transfer',()=>{
+test('battery charge gauge follows the direction of transfer and remains steady while idle',()=>{
   const w=viewerRuntime(),a=w.DFM_DATA.catalog.find(a=>a.id==='dimensional_battery');
-  const active=w.DFMViewer.build(a,'active'),bars=active.root.children.filter(n=>n.name.startsWith('charge_'));
-  assert.equal(bars.length,8);
-  for(const [time,count] of [[0,0],[1.7,3],[4.6,8],[5.1,0]]){active.animate(time);assert.equal(bars.filter(b=>b.visible).length,count);bars.forEach((bar,i)=>assert.equal(bar.visible,i<count));}
+  assert.deepEqual(Array.from(a.states),['off','idle','charging','discharging']);
+  for(const state of ['charging','discharging']){
+    const model=w.DFMViewer.build(a,state),bars=model.root.children.filter(n=>n.name.startsWith('charge_'));
+    assert.equal(bars.length,8);
+    for(const [time,step] of [[0,0],[1.7,3],[4.6,8],[5.1,0]]){
+      const count=state==='charging'?step:8-step;
+      model.animate(time);
+      bars.forEach((bar,i)=>assert.equal(bar.visible,i<count));
+    }
+  }
   const idle=w.DFMViewer.build(a,'idle');idle.animate(1.7);assert.equal(idle.root.children.filter(n=>n.name.startsWith('charge_')&&n.visible).length,8);
+});
+test('every corner of the Tesla crown takes the same selected network color',()=>{
+  const w=viewerRuntime(),asset=w.DFM_DATA.catalog.find(a=>a.id==='tesla_broadcaster');
+  for(const state of asset.states){
+    const model=w.DFMViewer.build(asset,state),corners=new Set();
+    model.setNetworkColor('#f08a24');
+    model.root.traverse(node=>{
+      if(!node.userData.networkTint)return;
+      assert.equal(node.material.color.getHexString(),'f08a24');
+      const position=node.geometry.attributes.position;
+      for(let i=0;i<position.count;i++){
+        if(position.getY(i)>=23.25/16)corners.add(`${position.getX(i)>.5},${position.getZ(i)>.5}`);
+      }
+    });
+    assert.equal(corners.size,4,state);
+  }
 });
 test('receiver servo has full side turns, held poses and smooth transitions rather than continuous oscillation',()=>{
   const ctx={window:{}};vm.runInNewContext(read('flux-motion.js'),ctx);const servo=ctx.window.DF_FLUX_MOTION.receiver();
@@ -115,7 +139,7 @@ test('Emitter and Receiver expose an offline state with neutral corners and no p
 test('all five energy devices have bounded particles, and disabling them leaves their motion running',()=>{
   const w=viewerRuntime();
   for(const id of ['dimensional_emitter','dimensional_receiver','dimensional_controller','dimensional_battery','tesla_broadcaster']){
-    const a=w.DFM_DATA.catalog.find(a=>a.id===id),m=w.DFMViewer.build(a,'active');m.animate(2.25);
+    const a=w.DFM_DATA.catalog.find(a=>a.id===id),m=w.DFMViewer.build(a,a.defaultState||'active');m.animate(2.25);
     assert.ok(m.particles.liveCount>0&&m.particles.liveCount<=64,id);
     assert.equal(m.particles.points.geometry.attributes.position.count,64);assert.equal(m.particles.material.depthWrite,false);
     assert.ok(Array.from(m.particles.geometry.attributes.position.array).every(Number.isFinite));
@@ -129,10 +153,10 @@ test('all five energy devices have bounded particles, and disabling them leaves 
 });
 test('particle settings follow the game state and unsupported objects have none',()=>{
   const w=viewerRuntime();
-  for(const id of ['dimensional_emitter','dimensional_receiver','tesla_broadcaster']){
+  for(const id of ['dimensional_emitter','dimensional_receiver','tesla_broadcaster','dimensional_battery']){
     const a=w.DFM_DATA.catalog.find(a=>a.id===id),m=w.DFMViewer.build(a,'idle');m.animate(3);assert.equal(m.particles.liveCount,0);
   }
-  for(const id of ['dimensional_controller','dimensional_battery']){
+  for(const id of ['dimensional_controller']){
     const a=w.DFM_DATA.catalog.find(a=>a.id===id),m=w.DFMViewer.build(a,'idle');m.animate(3);assert.ok(m.particles.liveCount>0);
   }
   const wand=w.DFMViewer.build(w.DFM_DATA.catalog.find(a=>a.id==='dimensional_configurator'),'active');assert.equal(wand.particles,null);
@@ -142,8 +166,52 @@ test('portal particles preserve device-specific travel directions',()=>{
   const w=viewerRuntime(),make=id=>w.DFMViewer.build(w.DFM_DATA.catalog.find(a=>a.id===id),'active');
   const emitter=make('dimensional_emitter');emitter.animate(1);let high=false;const p=emitter.particles.geometry.attributes.position.array,s=emitter.particles.geometry.attributes.aSize.array;
   for(let i=0;i<s.length;i++)if(s[i]>0){assert.ok(p[i*3+1]>=.5);assert.ok(p[i*3+2]<=.5-3.5/16+.001);if(p[i*3+1]>.8)high=true;}assert.ok(high);
-  const battery=make('dimensional_battery');battery.animate(1);const bp=battery.particles.geometry.attributes.position.array,bs=battery.particles.geometry.attributes.aSize.array;
-  for(let i=0;i<bs.length;i++)if(bs[i]>0)assert.ok(bp[i*3+1]>=15/16-.001);
+  for(const state of ['charging','discharging']){
+    const asset=w.DFM_DATA.catalog.find(a=>a.id==='dimensional_battery'),battery=w.DFMViewer.build(asset,state);
+    battery.animate(.08);
+    const {position,aSize}=battery.particles.geometry.attributes,earlier=position.getY(0);
+    assert.ok(aSize.getX(0)>0);
+    battery.animate(.11);
+    assert.ok(state==='charging'?position.getY(0)<earlier:position.getY(0)>earlier);
+  }
+});
+test('Tesla arcs grow from the crown, fade, and obey the particle switch',()=>{
+  const w=viewerRuntime(),asset=w.DFM_DATA.catalog.find(a=>a.id==='tesla_broadcaster');
+  const model=w.DFMViewer.build(asset,'active'),arcs=model.root.getObjectByName('tesla_arcs');
+  assert.equal(arcs.visible,false);
+  model.animate(.35);
+  assert.equal(arcs.visible,true);
+  const [,core]=arcs.children,initial=core.geometry.drawRange.count;
+  const position=core.geometry.attributes.position;
+  assert.ok(Math.abs((position.getX(0)+position.getX(1))/2-.5)<=6.5/16);
+  assert.ok(Math.abs((position.getY(0)+position.getY(1))/2-25.5/16)<1e-6);
+  model.animate(.5);
+  assert.ok(core.geometry.drawRange.count>initial);
+  assert.ok(model.ownedGeometries.includes(core.geometry));
+  model.animate(.76);
+  assert.equal(arcs.visible,false);
+  model.animate(2.5);
+  assert.equal(arcs.visible,true);
+  model.setParticlesEnabled(false);
+  assert.equal(arcs.visible,false);
+  model.animate(4);
+  assert.equal(arcs.visible,false);
+  assert.equal(w.DFMViewer.build(asset,'idle').root.getObjectByName('tesla_arcs'),undefined);
+});
+test('the Configurator wrench rotates and cycles tint independently of the network color',()=>{
+  const w=viewerRuntime(),asset=w.DFM_DATA.catalog.find(a=>a.id==='dimensional_configurator');
+  const model=w.DFMViewer.build(asset,'wrench'),tints=[];
+  model.root.traverse(node=>{if(node.userData.networkTint)tints.push(node.material.color);});
+  assert.ok(tints.length>0);
+  model.animate(0);
+  assert.equal(tints[0].getHexString(),'ff2626');
+  model.setNetworkColor('#ffffff');
+  assert.equal(tints[0].getHexString(),'ff2626');
+  model.animate(2);
+  assert.equal(tints[0].getHexString(),'26ff26');
+  assert.ok(model.root.children.at(-1).rotation.y>0);
+  model.animate(6);
+  assert.equal(tints[0].getHexString(),'ff2626');
 });
 test('new page and navigation translation keys exist in both languages',()=>{
   for(const file of ['dimensional-flux.html','dimensional-flux-guia.html','mod-navigation.js']){

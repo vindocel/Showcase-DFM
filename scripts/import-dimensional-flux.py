@@ -74,6 +74,11 @@ def export(rid):
     if rid in geometries:
         return rid
     d = resolve_model(rid); parts = {}
+    # The showcase represents one network. Both Tesla corner tint slots use its color.
+    network_tints = (0, 1) if rid in (
+        'dimensionalflux:block/tesla_broadcaster_base',
+        'dimensionalflux:block/tesla_broadcaster_base_idle',
+    ) else (0,)
     def quad(points, uv, texture, glow=False, tinted=False, glass=False):
         tid = load_texture(texture, glow, glass)
         key = (tid, tinted)
@@ -119,7 +124,7 @@ def export(rid):
                 u,v,U,V=fd.get('uv',[0,0,16,16]);uv=[(u/16,v/16),(U/16,v/16),(U/16,V/16),(u/16,V/16)]
                 for _ in range(fd.get('rotation',0)//90):
                     uv=uv[-1:]+uv[:-1]
-                quad(ps,uv,texture,element.get('light_emission',0)>0,fd.get('tintindex',-1)==0,element.get('name','').startswith('glass_'))
+                quad(ps,uv,texture,element.get('light_emission',0)>0,fd.get('tintindex') in network_tints,element.get('name','').startswith('glass_'))
     geometries[rid]={'materials':{part['tex']:key[0] for key,part in parts.items()},'meshes':list(parts.values())}
     return rid
 
@@ -130,11 +135,12 @@ def add(id,category,states,models,**extra):
     catalog.append({'id':id,'category':category,'name':f'i18n:flux.catalog.{id}.name','description':f'i18n:flux.catalog.{id}.description','detail':f'i18n:flux.catalog.{id}.detail','states':states,'models':models,'kind':'flux_device','dimensions':'1 × 1 × 1','guide':GUIDE_CHAPTERS.get(id,'start'),'animation':len(states)>1,**extra})
 for name in ('controller','battery'):
     prefix='dimensional_'+name
-    models={s:[block(prefix+'_base'+('_offline' if s=='off' else ''))] for s in ('off','idle','active')}
+    states=['off','idle','charging','discharging'] if name=='battery' else ['off','idle','active']
+    models={s:[block(prefix+'_base'+('_offline' if s=='off' else ''))] for s in states}
     charge=[block(prefix+'_charge_'+str(i)) for i in range(1,9)] if name=='battery' else []
-    add(prefix,'maquinas',['off','idle','active'],models,
+    add(prefix,'maquinas',states,models,defaultState='charging' if charge else 'active',
         flux={'type':name,'moving':{s:block(prefix+'_crystal'+('_offline' if s=='off' else '')) for s in models},'pivot':[.5,.5 if name=='controller' else 14.75/16,.5],'turnSeconds':4,'activeTurnSeconds':2,'bob':(.4 if name=='controller' else .25)/16,'bobSeconds':2,**({'chargeModels':charge} if charge else {})},
-        animatedStates=['idle','active'],stateLabels={s:f'i18n:flux.state.{s}' for s in models})
+        animatedStates=states[1:],stateLabels={s:f'i18n:flux.state.{"battery_" if charge and s in ("off","idle") else ""}{s}' for s in models})
 for name in ('emitter','receiver'):
     prefix='dimensional_'+name
     models={s:[block(prefix+('_base' if name=='receiver' else '')+('_idle' if s=='idle' else ''))] for s in ('idle','active')}
@@ -147,7 +153,11 @@ add('tesla_broadcaster','maquinas',['idle','active'],{s:[block('tesla_broadcaste
 add('dimensional_block','componentes',['normal'],{'normal':[block('dimensional_block')]},animation=True,animatedStates=['normal'])
 for id in ('dimensional_flux_shard_ore','deepslate_dimensional_flux_shard_ore'):
     add(id,'ambiente',['idle','active'],{'idle':[block(id)],'active':[block(id+'_lit')]},animation=False,stateLabels={'idle':'i18n:flux.state.dark','active':'i18n:flux.state.lit'})
-add('dimensional_configurator','componentes',['off','active'],{'off':[item('dimensional_configurator_body')],'active':[item('dimensional_configurator_body_configured')]},flux={'type':'configurator','moving':{'off':item('dimensional_configurator_crystal_still'),'active':item('dimensional_configurator_crystal')},'pivot':[.5,13.25/16,.5],'turnSeconds':6,'activeTurnSeconds':6,'bob':.25/16,'bobSeconds':3},animatedStates=['active'],dimensions='i18n:flux.handheld',stateLabels={'off':'i18n:flux.state.empty','active':'i18n:flux.state.configured'})
+configurator_states=['off','active','wrench']
+add('dimensional_configurator','componentes',configurator_states,
+    {s:[item('dimensional_configurator_body'+('' if s=='off' else '_configured'))] for s in configurator_states},
+    flux={'type':'configurator','moving':{s:item('dimensional_configurator_crystal'+('_still' if s=='off' else '')) for s in configurator_states},'pivot':[.5,13.25/16,.5],'turnSeconds':6,'activeTurnSeconds':6,'bob':.25/16,'bobSeconds':3},
+    animatedStates=['active','wrench'],dimensions='i18n:flux.handheld',stateLabels={'off':'i18n:flux.state.empty','active':'i18n:flux.state.configured','wrench':'i18n:flux.state.wrench'})
 
 # Existing controls share the dye picker; Flux does not expose tank controls.
 colors={'white':'#f9fffe'}
